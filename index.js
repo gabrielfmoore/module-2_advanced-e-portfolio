@@ -89,6 +89,97 @@ function toggleModal() {
 }
 
 // SHAPE DISSAPEAR
+document.addEventListener('mousemove', function(e) {
+    const trail = document.createElement('div');
+    trail.className = 'cursor-trail';
+  trail.style.left = (e.clientX - 4) + 'px';
+  trail.style.top = (e.clientY - 4) + 'px';
+    document.body.insertBefore(trail, document.body.firstChild);
+
+    setTimeout(() => {
+      trail.style.opacity = '0';
+      setTimeout(() => {
+        trail.remove();
+      }, 500);
+    }, 100);
+});
+
+// Custom cursor hover logic
+function updateCursorSize(isHovering) {
+  const cursor = document.querySelector('.custom-cursor');
+  if (!cursor) return;
+  if (isHovering) {
+    cursor.classList.add('hovering-cursor');
+  } else {
+    cursor.classList.remove('hovering-cursor');
+  }
+}
+
+function updateCursorCenterVisibility(hideCenter) {
+  const cursor = document.querySelector('.custom-cursor');
+  if (!cursor) return;
+  if (hideCenter) {
+    cursor.classList.add('cursor-hide-center');
+  } else {
+    cursor.classList.remove('cursor-hide-center');
+  }
+}
+
+document.addEventListener('mousemove', function(e) {
+  const cursor = document.querySelector('.custom-cursor');
+  if (cursor) {
+    // Get computed size including transform scale
+    const style = window.getComputedStyle(cursor);
+    const width = parseFloat(style.width) * getScale(cursor);
+    const height = parseFloat(style.height) * getScale(cursor);
+    cursor.style.left = (e.clientX - width / 2) + 'px';
+    cursor.style.top = (e.clientY - height / 2) + 'px';
+  }
+});
+
+function getScale(el) {
+  const transform = window.getComputedStyle(el).transform;
+  if (transform && transform !== 'none') {
+    const match = transform.match(/matrix\(([^,]+),[^,]+,[^,]+,[^,]+,[^,]+,[^,]+\)/);
+    if (match) {
+      return parseFloat(match[1]);
+    } else {
+      const scaleMatch = transform.match(/scale\(([^)]+)\)/);
+      if (scaleMatch) {
+        return parseFloat(scaleMatch[1]);
+      }
+    }
+  }
+  return 1;
+}
+
+// Add hover listeners to elements with hover animation
+function addCursorHoverListeners() {
+  const hoverElements = document.querySelectorAll('.click, .link__hover-effect, button, a');
+  hoverElements.forEach(el => {
+    el.addEventListener('mouseenter', () => updateCursorSize(true));
+    el.addEventListener('mouseleave', () => updateCursorSize(false));
+  });
+}
+
+function addCursorCenterListeners() {
+  const hoverElements = document.querySelectorAll('.click, .link__hover-effect, button, a');
+  hoverElements.forEach(el => {
+    el.addEventListener('mouseenter', () => updateCursorCenterVisibility(true));
+    el.addEventListener('mouseleave', () => updateCursorCenterVisibility(false));
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  addCursorHoverListeners();
+  addCursorCenterListeners();
+});
+
+// Ensure the custom cursor always has the animation class
+const cursor = document.querySelector('.custom-cursor');
+if (cursor && !cursor.style.animation) {
+  cursor.style.animation = 'cursor-pulse 3s infinite';
+}
 
 window.addEventListener("scroll", () => {
   const shapes = document.querySelectorAll(".shape");
@@ -97,7 +188,7 @@ window.addEventListener("scroll", () => {
 
   // Start fading at 50vh, fully transparent at 100vh
   let opacity = 1;
-  if (scrollY > 0.5 * vh) {
+  if (scrollY > 0.1 * vh) {
     opacity = 1 - (scrollY - 0.5 * vh) / (0.5 * vh);
     opacity = Math.max(0, Math.min(1, opacity)); // Clamp between 0 and 1
   }
