@@ -176,10 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Ensure the custom cursor always has the animation class
-const cursor = document.querySelector('.custom-cursor');
-if (cursor && !cursor.style.animation) {
-  cursor.style.animation = 'cursor-pulse 3s infinite';
-}
+
 
 window.addEventListener("scroll", () => {
   const shapes = document.querySelectorAll(".shape");
